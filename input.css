@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@source not "./tailwindcss";
+@source not "./daisyui{,*}.mjs";
+@source "./templates/**/*.templ";
+@source "./templates/**/*_templ.go";
+@source "./templates/daisyui-safelist.html";
+
+@plugin "./daisyui.mjs";
+
+@plugin "./daisyui-theme.mjs";
+
+:root {
+  color-scheme: "dark";
+  --color-base-100: oklch(20.2% 0.068 282.8);
+  --color-base-200: oklch(15.0% 0.080 230.0);
+  --color-base-300: oklch(10% 0.08 209);
+  --color-base-content: oklch(90% 0.076 70.697);
+  --color-primary: oklch(37.9% 0.187 278.2);
+  --color-primary-content: oklch(76.7% 0.034 76.9);
+  --color-secondary: oklch(83.27% 0.0764 298.3);
+  --color-secondary-content: oklch(43.27% 0.0764 298.3);
+  --color-accent: oklch(43% 0 0);
+  --color-accent-content: oklch(98% 0 0);
+  --color-neutral: oklch(30% 0.08 209);
+  --color-neutral-content: oklch(90% 0.076 70.697);
+  --color-info: oklch(57.0% 0.160 213.5);
+  --color-info-content: oklch(23.7% 0.066 243.2);
+  --color-success: oklch(76.3% 0.156 151.7);
+  --color-success-content: oklch(26% 0.065 152.934);
+  --color-warning: oklch(63.6% 0.161 84.6);
+  --color-warning-content: oklch(17.9% 0.196 84.6);
+  --color-error: oklch(65.0% 0.170 23.6);
+  --color-error-content: oklch(27% 0.1985 24.22);
+  --radius-selector: 0.25rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1.5px;
+  --depth: 1;
+  --noise: 1;
+}
