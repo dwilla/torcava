@@ -37,8 +37,10 @@ func main() {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
 
-	// NOTE: Database seeding is now handled by migrations (see database/migrations/000002_seed_default_event.up.sql)
-	// Run migrations before starting the app: migrate -path database/migrations -database "sqlite3://torcava.db" up
+	// Run GORM auto-migrations to create tables
+	if err := database.AutoMigrate(); err != nil {
+		log.Fatalf("Failed to run migrations: %v", err)
+	}
 
 	routes()
 
