@@ -171,17 +171,9 @@ fi
 
 echo "✅ Build successful!"
 
-# Run migrations
-echo "🗄️  Running database migrations..."
-if [ -f "torcava.db" ]; then
-    echo "Database exists, running migrations..."
-else
-    echo "Creating new database..."
-fi
-
-$MIGRATE_PATH -path database/migrations -database "sqlite3://torcava.db" up || {
-    echo "⚠️  Migration failed or no new migrations to run"
-}
+# Note: Database migrations are handled by GORM AutoMigrate on app startup
+# The migrate CLI doesn't have sqlite3 support in the pre-built binary
+echo "🗄️  Database migrations will run on app startup via GORM AutoMigrate..."
 
 # Set proper permissions
 chown $DEPLOY_USER:$DEPLOY_USER torcava
