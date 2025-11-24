@@ -1,0 +1,85 @@
+package templates
+
+import "fmt"
+
+type SuccessData struct {
+	OrderID     uint
+	Email       string
+	Quantity    int
+	TotalAmount int64
+}
+
+templ Success(data SuccessData) {
+	<section class="hero is-fullheight-with-navbar">
+		<div class="hero-body">
+			<div class="container">
+				<div class="columns is-centered">
+					<div class="column is-full-mobile is-two-thirds-tablet is-half-desktop">
+						<div class="box has-text-centered p-6">
+							<!-- Success Icon -->
+							<div class="mb-5">
+								<span class="icon is-large has-text-success">
+									<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+										<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+										<polyline points="22 4 12 14.01 9 11.01"></polyline>
+									</svg>
+								</span>
+							</div>
+							<!-- Success Message -->
+							<h1 class="title is-3 has-text-black mb-3">Payment Successful!</h1>
+							<h2 class="subtitle is-5 has-text-grey mb-5">Thank you for your purchase</h2>
+							<!-- Order Details -->
+							<div class="content has-text-left mb-5">
+								<hr class="mb-4"/>
+								<div class="mb-3 has-text-black">
+									Order ID: <span class="tag is-primary is-medium">#{ fmt.Sprintf("%d", data.OrderID) }</span>
+								</div>
+								<div class="mb-3 is-size-5 has-text-black">
+									Email: { data.Email }
+								</div>
+								<div class="mb-3 is-size-5 has-text-black">
+									Quantity: { fmt.Sprintf("%d", data.Quantity) } ticket(s)
+								</div>
+								<div class="mb-3 is-size-5 has-text-black">
+									Total Paid:<span class="has-text-success has-text-weight-bold">${ fmt.Sprintf("%.2f", float64(data.TotalAmount)/100) }</span>
+								</div>
+								<hr class="mt-4"/>
+							</div>
+							<!-- Ticket Info -->
+							<div class="notification is-info is-light">
+								<p class="mb-2">
+									<strong>📧 Check Your Email</strong>
+								</p>
+								<p class="is-size-7">
+									Your tickets will be sent to <strong>{ data.Email }</strong> shortly.
+								</p>
+							</div>
+							<!-- Action Buttons -->
+							<div class="buttons is-centered mt-5">
+								<a href="/" class="button is-primary">
+									<span class="icon">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+											<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+										</svg>
+									</span>
+									<span>Back to Home</span>
+								</a>
+								<a href="/events" class="button is-light">
+									<span class="icon">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+											<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+											<line x1="16" y1="2" x2="16" y2="6"></line>
+											<line x1="8" y1="2" x2="8" y2="6"></line>
+											<line x1="3" y1="10" x2="21" y2="10"></line>
+										</svg>
+									</span>
+									<span>View Events</span>
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+}

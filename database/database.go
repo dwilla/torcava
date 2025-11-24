@@ -10,7 +10,9 @@ import (
 
 var DB *gorm.DB
 
-// Initialize sets up the database connection and runs migrations
+// Initialize sets up the database connection
+// NOTE: Migrations are now managed via the golang-migrate CLI
+// Run migrations before starting the app: migrate -path database/migrations -database "sqlite3://torcava.db" up
 func Initialize(dbPath string) error {
 	var err error
 
@@ -24,22 +26,21 @@ func Initialize(dbPath string) error {
 
 	log.Println("Database connected successfully")
 
-	// Auto-migrate models
-	if err := AutoMigrate(); err != nil {
-		return err
-	}
-
 	return nil
 }
 
 // AutoMigrate runs database migrations for all models
+// NOTE: This is now deprecated in favor of versioned SQL migrations in database/migrations/
+// Keeping this for reference only - do not use in production
 func AutoMigrate() error {
 	log.Println("Running database migrations...")
 
 	// Add your models here for auto-migration
 	err := DB.AutoMigrate(
 		&User{},
-		// Add more models here as you create them
+		&Event{},
+		&Order{},
+		&OrderItem{},
 	)
 
 	if err != nil {

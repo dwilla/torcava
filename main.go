@@ -9,10 +9,24 @@ import (
 	"time"
 
 	"github.com/dwilla/torcava/database"
-	"github.com/dwilla/torcava/templates"
+	"github.com/joho/godotenv"
+	"github.com/stripe/stripe-go/v81"
 )
 
 func main() {
+	// Load environment variables from .env file
+	if err := godotenv.Load(); err != nil {
+		log.Println("No .env file found or error loading it, using system environment variables")
+	}
+
+	// Initialize Stripe
+	stripeKey := os.Getenv("STRIPE_SECRET_KEY")
+	if stripeKey == "" {
+		log.Println("Warning: STRIPE_SECRET_KEY not set. Stripe functionality will not work.")
+	} else {
+		stripe.Key = stripeKey
+	}
+
 	// Initialize database
 	dbPath := os.Getenv("DB_PATH")
 	if dbPath == "" {
@@ -23,21 +37,10 @@ func main() {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
 
-	// Serve static files (CSS)
-	http.Handle("/output.css", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/css")
-		http.ServeFile(w, r, "output.css")
-	}))
+	// NOTE: Database seeding is now handled by migrations (see database/migrations/000002_seed_default_event.up.sql)
+	// Run migrations before starting the app: migrate -path database/migrations -database "sqlite3://torcava.db" up
 
-	// Serve SVG logo
-	http.Handle("/torcava_sil.svg", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "image/svg+xml")
-		http.ServeFile(w, r, "torcava_sil.svg")
-	}))
-
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		templates.Home().Render(r.Context(), w)
-	})
+	routes()
 
 	// Configuration
 	port := os.Getenv("PORT")

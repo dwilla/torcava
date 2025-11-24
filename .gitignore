@@ -1,4 +1,5 @@
 # Mine
+/bulma_docs/
 
 # Tailwind CSS
 tailwindcss
@@ -56,3 +57,7 @@ certs/
 *.db
 *.db-shm
 *.db-wal
+*.db.backup.*
+
+# Keep migration files
+!database/migrations/*.sql

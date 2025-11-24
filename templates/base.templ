@@ -1,0 +1,70 @@
+package templates
+
+templ Base(content templ.Component) {
+	<!DOCTYPE html>
+	<html lang="en" class="has-navbar-fixed-top">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>TORCAVA - Truth or Consequences Audio Visual Alliance</title>
+			<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css"/>
+			<link rel="stylesheet" href="/theme.css"/>
+			<script src="https://js.stripe.com/v3/"></script>
+		</head>
+		<body>
+			<!-- Fixed Navigation -->
+			<nav class="navbar is-fixed-top is-black has-text-white" role="navigation" aria-label="main navigation">
+				<div class="container">
+					<div class="navbar-brand">
+						<a class="navbar-item has-text-weight-bold" href="/">
+							TORCAVA
+						</a>
+						<a role="button" class="navbar-burger has-text-white" aria-label="menu" aria-expanded="false" data-target="navbarMain">
+							<span aria-hidden="true"></span>
+							<span aria-hidden="true"></span>
+							<span aria-hidden="true"></span>
+							<span aria-hidden="true"></span>
+						</a>
+					</div>
+					<div id="navbarMain" class="navbar-menu">
+						<div class="navbar-end">
+							<a class="navbar-item" href="/">Home</a>
+							<a class="navbar-item">About</a>
+							<a class="navbar-item" href="/events">Events</a>
+							<div class="navbar-item">
+								<a href="/torchestra" class="button is-white is-outlined">TorChestra</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</nav>
+			@content
+			<!-- Footer -->
+			<footer class="footer has-background-black">
+				<div class="content has-text-centered">
+					<p class="is-size-6 has-text-white">
+						<strong>TORCAVA</strong>
+						<br/>
+						Truth or Consequences Audio Visual Alliance
+					</p>
+					<p class="is-size-7 has-text-white">
+						Truth or Consequences, New Mexico
+					</p>
+				</div>
+			</footer>
+			<!-- Mobile Navigation Script -->
+			<script>
+				document.addEventListener('DOMContentLoaded', () => {
+					const navbarBurgers = document.querySelectorAll('.navbar-burger');
+					navbarBurgers.forEach(el => {
+						el.addEventListener('click', () => {
+							const target = document.getElementById(el.dataset.target);
+							el.classList.toggle('is-active');
+							target.classList.toggle('is-active');
+						});
+					});
+				});
+			</script>
+		</body>
+	</html>
+}

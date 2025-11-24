@@ -72,16 +72,24 @@ func main() {
 
 	// Proxy all other requests
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		// Inject live reload script into HTML responses
-		if strings.Contains(r.Header.Get("Accept"), "text/html") ||
-			strings.HasSuffix(r.URL.Path, ".html") ||
-			r.URL.Path == "/" {
+		// Only inject live reload script for GET requests to HTML pages
+		// Skip for API endpoints and POST requests (which often redirect)
+		if r.Method == http.MethodGet &&
+			!strings.HasPrefix(r.URL.Path, "/api/") &&
+			(strings.Contains(r.Header.Get("Accept"), "text/html") ||
+				strings.HasSuffix(r.URL.Path, ".html") ||
+				r.URL.Path == "/" ||
+				r.URL.Path == "/cart" ||
+				r.URL.Path == "/success") {
 			rw := &responseWriter{
 				ResponseWriter: w,
 				isHTML:         true,
 			}
 			proxy.ServeHTTP(rw, r)
-			rw.flush()
+			// If this was a redirect, the response was already sent
+			if !rw.redirectHandled {
+				rw.flush()
+			}
 			return
 		}
 		proxy.ServeHTTP(w, r)
@@ -253,9 +261,10 @@ func watchForChanges() {
 // Custom response writer to inject live reload script
 type responseWriter struct {
 	http.ResponseWriter
-	isHTML     bool
-	buffer     []byte
-	statusCode int
+	isHTML          bool
+	buffer          []byte
+	statusCode      int
+	redirectHandled bool
 }
 
 func (rw *responseWriter) Write(b []byte) (int, error) {
@@ -269,6 +278,12 @@ func (rw *responseWriter) Write(b []byte) (int, error) {
 
 func (rw *responseWriter) WriteHeader(statusCode int) {
 	rw.statusCode = statusCode
+	// For redirects, pass through immediately without buffering
+	if statusCode >= 300 && statusCode < 400 {
+		rw.ResponseWriter.WriteHeader(statusCode)
+		rw.redirectHandled = true
+		return
+	}
 	if rw.isHTML {
 		// Don't write header yet, we need to modify content first
 		return

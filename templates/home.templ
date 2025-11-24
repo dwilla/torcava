@@ -1,175 +1,93 @@
 package templates
 
 templ Home() {
-	<!DOCTYPE html>
-	<html lang="en">
-		<head>
-			<meta charset="UTF-8"/>
-			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-			<title>TORCAVA - Truth Or Consequences Audio Visual Alliance</title>
-			<link rel="stylesheet" href="/output.css"/>
-			<style>
-				html {
-					scroll-behavior: smooth;
-				}
-			</style>
-			<script>
-				document.addEventListener('DOMContentLoaded', function() {
-					// Scroll to top on page load
-					if (window.location.hash) {
-						history.replaceState(null, null, ' ');
-					}
-					window.scrollTo(0, 0);
-				});
-
-				function smoothScrollTo(elementId, duration = 1200) {
-					const target = document.getElementById(elementId);
-					const targetPosition = target.offsetTop;
-					const startPosition = window.pageYOffset;
-					const distance = targetPosition - startPosition;
-					let startTime = null;
-
-					function animation(currentTime) {
-						if (startTime === null) startTime = currentTime;
-						const timeElapsed = currentTime - startTime;
-						const run = ease(timeElapsed, startPosition, distance, duration);
-						window.scrollTo(0, run);
-						if (timeElapsed < duration) requestAnimationFrame(animation);
-					}
-
-					function ease(t, b, c, d) {
-						t /= d / 2;
-						if (t < 1) return c / 2 * t * t + b;
-						t--;
-						return -c / 2 * (t * (t - 2) - 1) + b;
-					}
-
-					requestAnimationFrame(animation);
-				}
-			</script>
-		</head>
-		<body class="bg-base-100">
-			<!-- Navbar with shadow and better spacing -->
-			<div class="navbar bg-base-200 shadow-lg sticky top-0 z-50">
-				<div class="navbar-start">
-					<div class="dropdown">
-						<label tabindex="0" class="btn btn-ghost lg:hidden">
-							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"></path>
-							</svg>
-						</label>
-						<ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-lg bg-base-200 rounded-box w-52">
-							<li><a href="#shows" class="text-lg">Shows</a></li>
-							<li><a href="#about" class="text-lg">About</a></li>
-							<li><a href="#contact" class="text-lg">Contact</a></li>
-						</ul>
-					</div>
-					<a href="/" class="btn btn-ghost text-3xl font-bold tracking-widest hover:text-primary transition-colors">TORCAVA</a>
-				</div>
-				<div class="navbar-end hidden lg:flex">
-					<ul class="menu menu-horizontal px-1 gap-2">
-						<li><a href="#shows" class="btn btn-ghost text-lg hover:btn-primary">Shows</a></li>
-						<li><a href="#about" class="btn btn-ghost text-lg hover:btn-primary">About</a></li>
-						<li><a href="#contact" class="btn btn-ghost text-lg hover:btn-primary">Contact</a></li>
-					</ul>
+	<!-- Hero Section -->
+	<section class="hero is-fullheight-with-navbar haa-text-black">
+		<div class="hero-body">
+			<div class="container has-text-black has-text-centered">
+				<p class="is-size-5 mt-5 px-4">
+					TORCAVA
+				</p>
+				<h1 class="title is-size-1-tablet is-size-2-mobile has-text-weight-bold has-text-black">
+					Truth or Consequences Audio Visual Alliance
+				</h1>
+				<p class="is-size-5 mt-5 px-4">
+					Curating immersive and inclusive events in Truth or Consequences, New Mexico
+				</p>
+				<div class="buttons is-centered mt-6">
+					<a href="/events" class="button is-primary is-medium">
+						Upcoming Events
+					</a>
+					<a href="/torchestra" class="button is-black is-medium is-outlined">
+						TorChestra
+					</a>
 				</div>
 			</div>
-			<!-- Hero Section with badge and better typography -->
-			<div class="hero min-h-[40vh] relative overflow-hidden flex items-center justify-center mt-6 pb-20">
-				<div class="hero-content text-center z-10 py-12">
-					<div class="max-w-4xl">
-						<img src="/torcava_sil.svg" alt="TORCAVA" style="width: 200px; margin-bottom: -12px;" class="mx-auto"/>
-						<a class="btn btn-xl py-12 px-8">
-							<h1 class="text-xl md:text-3xl lg:text-4xl font-bold">Truth or Consequences Audio Visual Alliance</h1>
-						</a>
-						<div class="divider max-w-md mx-auto"></div>
-						<p class="text-lg opacity-70 mt-8 max-w-2xl mx-auto">
-							Bringing underground culture and immersive experiences to the heart of the desert.
-						</p>
-						<button onclick="smoothScrollTo('shows', 800)" class="btn btn-info btn-lg mt-8 gap-2 shadow-xl hover:shadow-2xl hover:scale-105 transition-all">
-							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-							</svg>
-							TorChestra
-							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-							</svg>
-						</button>
+		</div>
+	</section>
+	<!-- About Section -->
+	<section class="section">
+		<div class="container">
+			<h2 class="title has-text-black has-text-centered is-size-3-tablet is-size-4-mobile mb-6">
+				What We Do
+			</h2>
+			<div class="columns is-mobile is-multiline is-centered">
+				<div class="column is-full-mobile is-one-third-tablet">
+					<div class="box has-text-centered">
+						<p class="title has-text-primary is-5 mt-4">Exit 79</p>
+						<p class="is-size-6">This is our recurring showcase of unique musical and visual talents. Typically an Exit 79 event occurs once every few months.</p>
+					</div>
+				</div>
+				<div class="column is-full-mobile is-one-third-tablet">
+					<div class="box has-text-centered">
+						<p class="title has-text-primary is-5 mt-4">Glow Fest</p>
+						<p class="is-size-6">A family friendly micro-festival with lights and DJ's, occuring twice per year.</p>
+					</div>
+				</div>
+				<div class="column is-full-mobile is-one-third-tablet">
+					<div class="box has-text-centered">
+						<p class="title has-text-primary is-5 mt-4">420 Broadway Event Space</p>
+						<p class="is-size-6">Twice monthly parties (one always after Second Saturday Art Hop) in partnership with A.C.T.</p>
 					</div>
 				</div>
 			</div>
-			<!-- Upcoming Show Section with enhanced card -->
-			<div class="container mx-auto bg-base-200 px-4 py-20 max-w-6xl" id="shows">
-				<div class="card bg-base-100 shadow-2xl border-2 border-primary/20 hover:border-primary/50 transition-all duration-300 hover:shadow-primary/20">
-					<div class="card-body lg:p-12">
-						<div class="flex flex-col lg:flex-row gap-8">
-							<!-- Event Details -->
-							<div class="flex-1 space-y-6">
-								<div>
-									<h3 class="card-title text-4xl mb-4">TorChestra</h3>
-									<div class="badge badge-secondary badge-lg">Live at the El Cortez</div>
-								</div>
-								<div class="stats stats-vertical lg:stats-horizontal shadow-lg bg-base-300 w-full">
-									<div class="stat">
-										<div class="stat-figure text-primary">
-											<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-8 h-8 stroke-current">
-												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-											</svg>
-										</div>
-										<div class="stat-title">Date</div>
-										<div class="stat-value text-2xl">January 17th</div>
-										<div class="stat-desc">Saturday, 2025</div>
-									</div>
-									<div class="stat">
-										<div class="stat-figure text-secondary">
-											<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-8 h-8 stroke-current">
-												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-											</svg>
-										</div>
-										<div class="stat-title">Time</div>
-										<div class="stat-value text-2xl">7:00 PM</div>
-										<div class="stat-desc">Doors at 6:30 PM</div>
-									</div>
-								</div>
-								<div class="space-y-3">
-									<div class="flex items-start gap-3">
-										<div class="badge badge-outline badge-lg">Venue</div>
-										<p class="text-lg">El Cortez Theater, Truth or Consequences, NM</p>
-									</div>
-									<div class="flex items-start gap-3">
-										<div class="badge badge-outline badge-lg">Price</div>
-										<p class="text-lg">$8 advance / $10 at the door</p>
-									</div>
-								</div>
-								<div class="alert alert-info shadow-lg">
-									<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-									</svg>
-									<span>Join us for an unforgettable night of instrumental music and visuals.</span>
-								</div>
+		</div>
+	</section>
+	<!-- Contact Section -->
+	<section class="section">
+		<div class="container">
+			<h2 class="title has-text-black has-text-centered is-size-3-tablet is-size-4-mobile mb-6">
+				Get In Touch
+			</h2>
+			<div class="columns is-centered">
+				<div class="column is-full-mobile is-half-tablet">
+					<div class="box">
+						<div class="field">
+							<label class="label has-text-black">Name</label>
+							<div class="control">
+								<input class="input has-background-primary" type="text" placeholder="Your name"/>
 							</div>
-							<!-- CTA Section -->
-							<div class="lg:divider lg:divider-horizontal"></div>
-							<div class="flex flex-col items-center justify-center gap-6 lg:w-72">
-								<button class="btn btn-primary btn-lg w-full shadow-xl hover:shadow-2xl hover:scale-105 transition-all gap-3">
-									<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path>
-									</svg>
-									Buy Tickets Now
-								</button>
+						</div>
+						<div class="field">
+							<label class="label has-text-black">Email</label>
+							<div class="control">
+								<input class="input has-background-primary" type="email" placeholder="your@email.com"/>
+							</div>
+						</div>
+						<div class="field">
+							<label class="label has-text-black">Message</label>
+							<div class="control">
+								<textarea class="textarea has-background-primary" placeholder="How can we help?"></textarea>
+							</div>
+						</div>
+						<div class="field">
+							<div class="control">
+								<button class="button is-primary is-fullwidth">Send Message</button>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-			<!-- Footer with better structure -->
-			<footer class="footer footer-center p-10 bg-base-300 text-base-content mt-20">
-				<div class="grid grid-flow-col gap-4">
-					<a href="#shows" class="link link-hover">Shows</a>
-					<a href="#about" class="link link-hover">About</a>
-					<a href="#contact" class="link link-hover">Contact</a>
-				</div>
-			</footer>
-		</body>
-	</html>
+		</div>
+	</section>
 }

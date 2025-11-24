@@ -1,0 +1,136 @@
+package templates
+
+import (
+	"github.com/dwilla/torcava/calendar"
+)
+
+templ Events(events []calendar.Event) {
+	<!-- Hero Section -->
+	<section class="hero is-medium is-primary">
+		<div class="hero-body">
+			<div class="container has-text-centered">
+				<h1 class="title is-size-1-tablet is-size-2-mobile has-text-weight-bold">
+					Upcoming Events
+				</h1>
+				<p class="subtitle is-size-5 mt-3">
+					Join us for immersive experiences in Truth or Consequences
+				</p>
+			</div>
+		</div>
+	</section>
+	<!-- Events List -->
+	<section class="section">
+		<div class="container">
+			if len(events) == 0 {
+				<div class="notification is-warning has-text-centered">
+					<p class="is-size-5">No upcoming events at the moment. Check back soon!</p>
+				</div>
+			} else {
+				<div class="columns is-multiline">
+					for _, event := range events {
+						<div class="column is-full-mobile is-half-tablet is-one-third-desktop">
+							<div class="card">
+								<div class="card-content">
+									<div class="content">
+										<p class="title is-4 has-text-black">{ event.Title }</p>
+										<!-- Date and Time -->
+										<div class="mb-3">
+											<span class="icon-text">
+												<span class="icon has-text-primary">
+													<i class="fas fa-calendar"></i>
+												</span>
+												<span>
+													if event.AllDay {
+														{ event.StartTime.Format("Monday, January 2, 2006") }
+													} else {
+														{ event.StartTime.Format("Monday, January 2, 2006 at 3:04 PM") }
+													}
+												</span>
+											</span>
+										</div>
+										<!-- Location -->
+										if event.Location != "" {
+											<div class="mb-3">
+												<span class="icon-text">
+													<span class="icon has-text-primary">
+														<i class="fas fa-map-marker-alt"></i>
+													</span>
+													<span>{ event.Location }</span>
+												</span>
+											</div>
+										}
+										<!-- Description -->
+										if event.Description != "" {
+											<p class="is-size-6">{ event.Description }</p>
+										}
+									</div>
+								</div>
+								<!-- Check if this is a ticketed event (you can customize this logic) -->
+								if isTicketedEvent(event.Title) {
+									<footer class="card-footer">
+										<a href={ templ.SafeURL(getTicketLink(event.Title)) } class="card-footer-item has-text-primary has-text-weight-semibold">
+											Get Tickets
+										</a>
+									</footer>
+								}
+							</div>
+						</div>
+					}
+				</div>
+			}
+		</div>
+	</section>
+}
+
+// Helper function to determine if an event has tickets available
+func isTicketedEvent(title string) bool {
+	// Check if the event title contains keywords for ticketed events
+	ticketedKeywords := []string{"TorChestra", "Glow Fest", "GlowFest"}
+	for _, keyword := range ticketedKeywords {
+		if contains(title, keyword) {
+			return true
+		}
+	}
+	return false
+}
+
+// Helper function to get the ticket link for an event
+func getTicketLink(title string) string {
+	// Map event titles to their ticket pages
+	if contains(title, "TorChestra") {
+		return "/torchestra"
+	}
+	if contains(title, "Glow Fest") || contains(title, "GlowFest") {
+		return "/glowfest"
+	}
+	return "/events"
+}
+
+// Helper function for case-insensitive substring search
+func contains(s, substr string) bool {
+	return len(s) >= len(substr) && (s == substr || 
+		(len(s) > len(substr) && containsIgnoreCase(s, substr)))
+}
+
+func containsIgnoreCase(s, substr string) bool {
+	s = toLower(s)
+	substr = toLower(substr)
+	for i := 0; i <= len(s)-len(substr); i++ {
+		if s[i:i+len(substr)] == substr {
+			return true
+		}
+	}
+	return false
+}
+
+func toLower(s string) string {
+	result := ""
+	for _, r := range s {
+		if r >= 'A' && r <= 'Z' {
+			result += string(r + 32)
+		} else {
+			result += string(r)
+		}
+	}
+	return result
+}

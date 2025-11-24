@@ -1,0 +1,87 @@
+package templates
+
+templ Checkout(stripePublicKey string, clientSecret string, orderDetails OrderDetails) {
+	<section class="hero is-fullheight-with-navbar">
+		<div class="hero-body">
+			<div class="container">
+				<div class="columns">
+					<!-- Order Summary (Left Side) -->
+					<div class="column is-one-third">
+						<div class="box">
+							<h2 class="title is-5 has-text-black mb-4">Order Summary</h2>
+							<hr class="my-3"/>
+							<div class="content">
+								<p class="mb-2 is-size-5 has-text-black">
+									Event:
+									<br/>
+									<span class="is-size-6">{ orderDetails.EventName }</span>
+								</p>
+								<p class="mb-2 is-size-5 has-text-black">
+									Email:
+									<br/>
+									<span class="is-size-6">{ orderDetails.Email }</span>
+								</p>
+								<p class="mb-2 is-size-5 has-text-black">
+									Quantity:
+									<br/>
+									<span class="is-size-6">{ orderDetails.QuantityStr } ticket(s)</span>
+								</p>
+								<hr class="my-3"/>
+								<p class="has-text-weight-bold is-size-4">
+									Total: <span class="has-text-primary">{ orderDetails.TotalStr }</span>
+								</p>
+							</div>
+						</div>
+					</div>
+					<!-- Checkout Form (Right Side) -->
+					<div class="column is-two-thirds">
+						<div class="box">
+							<h1 class="title is-4 has-text-black mb-4">Complete Your Purchase</h1>
+							<div class="box has-background-white">
+								<div id="checkout-container" data-stripe-key={ stripePublicKey } data-client-secret={ clientSecret }>
+									<!-- Stripe Embedded Checkout will mount here -->
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	<!-- Stripe Embedded Checkout Script -->
+	<script>
+		document.addEventListener('DOMContentLoaded', async () => {
+			const container = document.getElementById('checkout-container');
+			const stripeKey = container.dataset.stripeKey;
+			const clientSecret = container.dataset.clientSecret;
+
+			if (!stripeKey || !clientSecret) {
+				console.error('Missing Stripe configuration');
+				return;
+			}
+
+			try {
+				// Initialize Stripe
+				const stripe = Stripe(stripeKey);
+
+				// Initialize embedded checkout
+				const checkout = await stripe.initEmbeddedCheckout({
+					clientSecret: clientSecret
+				});
+
+				// Mount the checkout
+				checkout.mount('#checkout-container');
+			} catch (error) {
+				console.error('Error initializing checkout:', error);
+				container.innerHTML = '<div class="notification is-danger">Unable to load checkout. Please try again later.</div>';
+			}
+		});
+	</script>
+}
+
+type OrderDetails struct {
+	EventName   string
+	Email       string
+	QuantityStr string
+	TotalStr    string
+}

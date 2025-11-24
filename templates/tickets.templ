@@ -1,0 +1,98 @@
+package templates
+
+templ Torchestra() {
+	<section class="hero is-fullheight-with-navbar">
+		@tickets()
+	</section>
+}
+
+templ tickets() {
+	<div class="columns is-centered">
+		<div class="column is-full-mobile is-two-thirds-tablet is-half-desktop">
+			<div class="box">
+				<!-- Event Details -->
+				<div class="content has-text-centered mb-5">
+					<h1 class="title is-4 has-text-black mt-6">TorChestra</h1>
+					<div class="mb-4">
+						<p class="is-size-6 has-text-weight-semibold has-text-black">Venue</p>
+						<p class="is-size-6">El Cortez Theater, Truth or Consequences, NM</p>
+					</div>
+					<div class="columns is-mobile is-multiline">
+						<div class="column is-half">
+							<p class="is-size-6 has-text-weight-semibold has-text-black">Event Date</p>
+							<p class="is-size-6">January 17, 2025</p>
+						</div>
+						<div class="column is-half">
+							<p class="is-size-6 has-text-weight-semibold has-text-black">Doors Open</p>
+							<p class="is-size-6">7:00 PM</p>
+						</div>
+					</div>
+				</div>
+				<hr/>
+				<!-- Purchase Form -->
+				<form action="/checkout" method="POST">
+					<input type="hidden" name="event_slug" value="torchestra"/>
+					<div class="field">
+						<label class="label has-text-black">Number of Tickets</label>
+						<div class="control">
+							<input
+								class="input has-background-primary"
+								type="number"
+								name="quantity"
+								id="quantity"
+								min="1"
+								max="10"
+								value="1"
+								required
+							/>
+						</div>
+						<p class="help">Minimum 1, Maximum 10 tickets per order</p>
+					</div>
+					<div class="field">
+						<label class="label has-text-black">Your Email</label>
+						<div class="control">
+							<input
+								class="input has-background-primary"
+								type="email"
+								name="email"
+								id="email"
+								placeholder="your@email.com"
+								required
+							/>
+						</div>
+						<p class="help">We'll send your tickets to this email</p>
+					</div>
+					<div class="field">
+						<p class="has-text-centered mb-3">
+							<span class="has-text-weight-semibold">Total: </span>
+							<span class="has-text-primary has-text-weight-bold is-size-5" id="total">$15.00</span>
+						</p>
+					</div>
+					<div class="field">
+						<div class="control">
+							<button type="submit" class="button is-primary is-fullwidth is-medium">
+								Continue to Payment
+							</button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+	<!-- Simple JavaScript for total calculation -->
+	<script>
+		document.addEventListener('DOMContentLoaded', () => {
+			const quantityInput = document.getElementById('quantity');
+			const totalDisplay = document.getElementById('total');
+			const advancePrice = 15.00;
+
+			function updateTotal() {
+				const quantity = parseInt(quantityInput.value) || 1;
+				const total = (quantity * advancePrice).toFixed(2);
+				totalDisplay.textContent = '$' + total;
+			}
+
+			quantityInput.addEventListener('input', updateTotal);
+		});
+	</script>
+}
