@@ -119,6 +119,8 @@ TARGET="/var/www/torcava"
 GIT_DIR="/var/repos/torcava.git"
 GO_PATH="/usr/local/go/bin/go"
 MIGRATE_PATH="/usr/local/bin/migrate"
+DEPLOY_USER="deploy"
+DEPLOY_HOME="/home/deploy"
 
 echo "========================================="
 echo "Deploying Torcava..."
@@ -130,15 +132,33 @@ git --work-tree=$TARGET --git-dir=$GIT_DIR checkout -f main
 
 cd $TARGET
 
+# Set up PATH for deploy user's Go binaries
+export PATH=$PATH:$DEPLOY_HOME/go/bin
+
 # Generate templ files
 echo "🎨 Generating templ templates..."
 if command -v templ &> /dev/null; then
     templ generate
 else
-    echo "⚠️  templ not found, installing..."
-    $GO_PATH install github.com/a-h/templ/cmd/templ@latest
-    /root/go/bin/templ generate
+    echo "⚠️  templ not found in PATH, checking deploy user's go/bin..."
+    if [ -f "$DEPLOY_HOME/go/bin/templ" ]; then
+        $DEPLOY_HOME/go/bin/templ generate
+    else
+        echo "❌ templ not found! Please install it manually:"
+        echo "   su - deploy"
+        echo "   /usr/local/go/bin/go install github.com/a-h/templ/cmd/templ@latest"
+        exit 1
+    fi
 fi
+
+# Verify templ files were generated
+if ! ls templates/*_templ.go 1> /dev/null 2>&1; then
+    echo "❌ No *_templ.go files found in templates/"
+    echo "Templ generation may have failed!"
+    exit 1
+fi
+
+echo "✅ Templ files generated successfully"
 
 # Build application
 echo "🔨 Building application..."
@@ -164,8 +184,9 @@ $MIGRATE_PATH -path database/migrations -database "sqlite3://torcava.db" up || {
 }
 
 # Set proper permissions
-chown deploy:deploy torcava
-chown deploy:deploy torcava.db 2>/dev/null || true
+chown $DEPLOY_USER:$DEPLOY_USER torcava
+chown $DEPLOY_USER:$DEPLOY_USER torcava.db 2>/dev/null || true
+chown -R $DEPLOY_USER:$DEPLOY_USER templates/
 chmod +x torcava
 
 # Restart service
@@ -181,7 +202,8 @@ if systemctl is-active --quiet torcava; then
     echo "========================================="
 else
     echo "❌ Service failed to start!"
-    echo "Check logs with: journalctl -u torcava -n 50"
+    echo "Last 20 log lines:"
+    sudo journalctl -u torcava -n 20 --no-pager
     exit 1
 fi
 HOOK_EOF
@@ -191,7 +213,20 @@ chown $DEPLOY_USER:$DEPLOY_USER $GIT_REPO_DIR/hooks/post-receive
 
 # Install templ for the deploy user
 echo_info "Installing templ for code generation..."
-sudo -u $DEPLOY_USER /usr/local/go/bin/go install github.com/a-h/templ/cmd/templ@latest
+sudo -u $DEPLOY_USER bash -c 'export PATH=$PATH:/usr/local/go/bin && /usr/local/go/bin/go install github.com/a-h/templ/cmd/templ@latest'
+
+# Add Go bin paths to deploy user's PATH permanently
+echo_info "Configuring PATH for deploy user..."
+if ! grep -q "go/bin" /home/$DEPLOY_USER/.bashrc; then
+    echo 'export PATH=$PATH:/usr/local/go/bin:$HOME/go/bin' >> /home/$DEPLOY_USER/.bashrc
+fi
+
+# Verify templ was installed
+if [ -f "/home/$DEPLOY_USER/go/bin/templ" ]; then
+    echo_info "✅ templ installed successfully at /home/$DEPLOY_USER/go/bin/templ"
+else
+    echo_warn "⚠️  templ installation may have failed"
+fi
 
 # Create systemd service
 echo_info "Creating systemd service..."
@@ -226,9 +261,15 @@ systemctl daemon-reload
 systemctl enable $APP_NAME
 echo_info "Systemd service created and enabled"
 
-# Allow deploy user to restart service without password
-echo_info "Configuring sudo permissions for service restart..."
-echo "$DEPLOY_USER ALL=(ALL) NOPASSWD: /bin/systemctl restart $APP_NAME" > /etc/sudoers.d/$APP_NAME
+# Allow deploy user to restart service and view logs without password
+echo_info "Configuring sudo permissions for service management..."
+cat > /etc/sudoers.d/$APP_NAME << SUDO_EOF
+$DEPLOY_USER ALL=(ALL) NOPASSWD: /bin/systemctl restart $APP_NAME
+$DEPLOY_USER ALL=(ALL) NOPASSWD: /bin/systemctl status $APP_NAME
+$DEPLOY_USER ALL=(ALL) NOPASSWD: /bin/systemctl start $APP_NAME
+$DEPLOY_USER ALL=(ALL) NOPASSWD: /bin/systemctl stop $APP_NAME
+$DEPLOY_USER ALL=(ALL) NOPASSWD: /bin/journalctl -u $APP_NAME*
+SUDO_EOF
 chmod 0440 /etc/sudoers.d/$APP_NAME
 
 # Configure firewall
@@ -263,6 +304,30 @@ ENV_EOF
 chown $DEPLOY_USER:$DEPLOY_USER $APP_DIR/.env
 chmod 600 $APP_DIR/.env
 
+# Set up SSH key authorization for deploy user
+echo_info "Configuring SSH access for deploy user..."
+echo ""
+echo "IMPORTANT: Copy your LOCAL machine's SSH public key and paste it here."
+echo "Find it by running on your local machine: cat ~/.ssh/id_ed25519.pub"
+echo ""
+read -p "Paste your SSH public key (or press Enter to skip): " SSH_PUBLIC_KEY
+
+if [ -n "$SSH_PUBLIC_KEY" ]; then
+    mkdir -p /home/$DEPLOY_USER/.ssh
+    echo "$SSH_PUBLIC_KEY" >> /home/$DEPLOY_USER/.ssh/authorized_keys
+    chmod 700 /home/$DEPLOY_USER/.ssh
+    chmod 600 /home/$DEPLOY_USER/.ssh/authorized_keys
+    chown -R $DEPLOY_USER:$DEPLOY_USER /home/$DEPLOY_USER/.ssh
+    echo_info "✅ SSH key added for deploy user"
+else
+    echo_warn "⚠️  Skipped SSH key setup. You'll need to add it manually later:"
+    echo "   mkdir -p /home/$DEPLOY_USER/.ssh"
+    echo "   nano /home/$DEPLOY_USER/.ssh/authorized_keys"
+    echo "   chmod 700 /home/$DEPLOY_USER/.ssh"
+    echo "   chmod 600 /home/$DEPLOY_USER/.ssh/authorized_keys"
+    echo "   chown -R $DEPLOY_USER:$DEPLOY_USER /home/$DEPLOY_USER/.ssh"
+fi
+
 echo ""
 echo "========================================="
 echo_info "✅ VPS Setup Complete!"
@@ -273,18 +338,22 @@ echo ""
 echo "1. Edit the .env file with your secrets:"
 echo "   sudo nano $APP_DIR/.env"
 echo ""
-echo "2. On your LOCAL machine, add this VPS as a git remote:"
-echo "   git remote add production $DEPLOY_USER@178.128.178.166:$GIT_REPO_DIR"
+echo "2. Test SSH connection as deploy user:"
+echo "   ssh $DEPLOY_USER@\$(hostname -I | awk '{print \$1}')"
 echo ""
-echo "3. Deploy your app:"
+echo "3. On your LOCAL machine, add this VPS as a git remote:"
+echo "   git remote add production $DEPLOY_USER@\$(hostname -I | awk '{print \$1}'):$GIT_REPO_DIR"
+echo ""
+echo "4. Deploy your app:"
 echo "   git push production main"
 echo ""
-echo "4. (Optional) Set up Nginx reverse proxy with SSL:"
+echo "5. (Optional) Set up Nginx reverse proxy with SSL:"
 echo "   See deploy/nginx.conf for configuration"
 echo ""
 echo "Useful commands:"
 echo "  - Check service status: sudo systemctl status $APP_NAME"
 echo "  - View logs: sudo journalctl -u $APP_NAME -f"
 echo "  - Restart service: sudo systemctl restart $APP_NAME"
+echo "  - Test deployment manually: cd $APP_DIR && sudo -u $DEPLOY_USER ./torcava"
 echo ""
 echo "========================================="

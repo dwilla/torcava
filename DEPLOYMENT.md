@@ -19,40 +19,58 @@ Your code is automatically built, migrated, and deployed on your VPS.
 - ✅ Stripe API keys
 
 **VPS Details:**
-- IP: `178.128.178.166`
+- IP: `YOUR_VPS_IP` (replace with your actual IP)
 - User: Will create `deploy` user during setup
 
 ## Step 1: VPS Initial Setup
 
-### 1.1 Copy setup script to VPS
+### 1.1 Get your local SSH public key
 
-On your local machine:
+On your local machine, get your SSH public key:
 ```bash
-# Copy the setup script to your VPS
-scp deploy/vps-setup.sh root@178.128.178.166:/root/
+# Display your public key
+cat ~/.ssh/id_ed25519.pub
+
+# If you don't have one, create it:
+# ssh-keygen -t ed25519 -C "your-email@example.com"
 ```
 
-### 1.2 Run the setup script
+Copy this entire output - you'll need it in the next step.
+
+### 1.2 Copy setup script to VPS
+
+On your local machine (replace YOUR_VPS_IP with your actual IP):
+```bash
+# Copy the setup script to your VPS
+scp deploy/vps-setup.sh root@YOUR_VPS_IP:/root/
+```
+
+### 1.3 Run the setup script
 
 SSH into your VPS and run:
 ```bash
-ssh root@178.128.178.166
+ssh root@YOUR_VPS_IP
 
 # Run the setup script
 chmod +x vps-setup.sh
 ./vps-setup.sh
 ```
 
+**IMPORTANT:** When the script asks for your SSH public key, paste the key you copied in step 1.1. This allows passwordless git push deployments.
+
 This script will:
 - ✅ Update system packages
 - ✅ Install Go 1.24.2
 - ✅ Install golang-migrate
+- ✅ Install templ for code generation
 - ✅ Create `deploy` user
+- ✅ Set up SSH access for deploy user
 - ✅ Set up git repository at `/var/repos/torcava.git`
 - ✅ Create app directory at `/var/www/torcava`
 - ✅ Install post-receive hook for auto-deployment
 - ✅ Create systemd service
 - ✅ Configure firewall (ports 22, 80, 443, 8080)
+- ✅ Configure sudo permissions for service management
 
 **Expected output:**
 ```
@@ -61,10 +79,20 @@ This script will:
 =========================================
 ```
 
-### 1.3 Configure environment variables
+### 1.4 Test SSH connection as deploy user
+
+Before continuing, test that you can SSH as the deploy user:
+```bash
+ssh deploy@YOUR_VPS_IP
+```
+
+If this works without a password prompt, you're good to go! Type `exit` to return to your local machine.
+
+### 1.5 Configure environment variables
 
 Edit the `.env` file on the VPS:
 ```bash
+ssh root@YOUR_VPS_IP
 sudo nano /var/www/torcava/.env
 ```
 
@@ -76,13 +104,18 @@ USE_SSL=false
 PORT=8080
 ```
 
+Save and exit (Ctrl+X, Y, Enter), then logout:
+```bash
+exit
+```
+
 ## Step 2: Local Machine Setup
 
 ### 2.1 Add VPS as git remote
 
-On your local machine, in your torcava project directory:
+On your local machine, in your torcava project directory (replace YOUR_VPS_IP):
 ```bash
-git remote add production deploy@178.128.178.166:/var/repos/torcava.git
+git remote add production deploy@YOUR_VPS_IP:/var/repos/torcava.git
 ```
 
 ### 2.2 Verify remote was added
@@ -95,8 +128,8 @@ You should see:
 ```
 origin      https://github.com/dwilla/torcava.git (fetch)
 origin      https://github.com/dwilla/torcava.git (push)
-production  deploy@178.128.178.166:/var/repos/torcava.git (fetch)
-production  deploy@178.128.178.166:/var/repos/torcava.git (push)
+production  deploy@YOUR_VPS_IP:/var/repos/torcava.git (fetch)
+production  deploy@YOUR_VPS_IP:/var/repos/torcava.git (push)
 ```
 
 ## Step 3: Deploy!
@@ -109,7 +142,7 @@ git push production main
 
 **What happens:**
 1. 📦 Code is pushed to VPS
-2. 🎨 Templ templates are generated
+2. 🎨 Templ templates are generated (from `*.templ` files)
 3. 🔨 Go binary is built
 4. 🗄️ Database migrations run
 5. 🔄 Service restarts
@@ -122,6 +155,7 @@ remote: Deploying Torcava...
 remote: =========================================
 remote: 📦 Checking out code to /var/www/torcava...
 remote: 🎨 Generating templ templates...
+remote: ✅ Templ files generated successfully
 remote: 🔨 Building application...
 remote: ✅ Build successful!
 remote: 🗄️ Running database migrations...
@@ -132,11 +166,18 @@ remote: 🚀 Deployment complete!
 remote: =========================================
 ```
 
+If the deployment fails, the script will show the last 20 log lines to help debug the issue.
+
 ### 3.2 Access your app
 
 Your app is now running at:
 ```
-http://178.128.178.166:8080
+http://YOUR_VPS_IP:8080
+```
+
+Test it in your browser or with curl:
+```bash
+curl http://YOUR_VPS_IP:8080
 ```
 
 ## Step 4: Set Up SSL with Nginx (Recommended)
@@ -153,14 +194,16 @@ A    www            178.128.178.166
 
 SSH into VPS:
 ```bash
-ssh root@178.128.178.166
+ssh root@YOUR_VPS_IP
 
-# Edit the nginx config
+# Copy the nginx config template
+sudo cp /var/www/torcava/deploy/nginx.conf /etc/nginx/sites-available/torcava
+
+# Edit the config and replace your-domain.com with your actual domain
 sudo nano /etc/nginx/sites-available/torcava
 ```
 
-Copy the contents from `deploy/nginx.conf` and update:
-- Replace `your-domain.com` with your actual domain
+Find and replace all instances of `your-domain.com` with your actual domain name.
 
 ### 4.3 Enable site and get SSL certificate
 
@@ -219,13 +262,41 @@ git remote -v
 
 ## Troubleshooting
 
-### Deployment fails
+### Deployment fails with "Permission denied" on git push
+
+This means your SSH key isn't set up for the deploy user. Fix it:
+```bash
+# On your local machine, copy your public key
+cat ~/.ssh/id_ed25519.pub
+
+# SSH to VPS as root
+ssh root@YOUR_VPS_IP
+
+# Add your key to deploy user
+mkdir -p /home/deploy/.ssh
+nano /home/deploy/.ssh/authorized_keys
+# Paste your public key, save and exit
+
+chmod 700 /home/deploy/.ssh
+chmod 600 /home/deploy/.ssh/authorized_keys
+chown -R deploy:deploy /home/deploy/.ssh
+
+# Test connection
+exit
+ssh deploy@YOUR_VPS_IP
+```
+
+### Deployment fails during build
 
 ```bash
 # SSH into VPS and check logs
-ssh deploy@178.128.178.166
+ssh root@YOUR_VPS_IP
 sudo journalctl -u torcava -n 100
 ```
+
+Common issues:
+- **Missing templ files**: Check if `*_templ.go` files exist in `/var/www/torcava/templates/`
+- **Build errors**: Check Go version and dependencies
 
 ### Service won't start
 
@@ -270,13 +341,29 @@ cd /var/www/torcava
 
 ```bash
 # Test SSH connection
-ssh deploy@178.128.178.166
+ssh deploy@YOUR_VPS_IP
 
 # If that fails, try as root
-ssh root@178.128.178.166
+ssh root@YOUR_VPS_IP
 
 # Check if deploy user exists
-ssh root@178.128.178.166 "id deploy"
+ssh root@YOUR_VPS_IP "id deploy"
+```
+
+### Templ generation fails
+
+If you see "templ not found" errors:
+```bash
+# SSH to VPS
+ssh root@YOUR_VPS_IP
+
+# Install templ for deploy user
+su - deploy
+/usr/local/go/bin/go install github.com/a-h/templ/cmd/templ@latest
+exit
+
+# Verify installation
+ls -la /home/deploy/go/bin/templ
 ```
 
 ## Rolling Back

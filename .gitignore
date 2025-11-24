@@ -17,6 +17,7 @@ torcava.db
 *.swo
 
 # Binaries for programs and plugins
+torcava
 *.exe
 *.exe~
 *.dll
@@ -49,6 +50,7 @@ go.work.sum
 # Air / Templ
 tmp/
 build-errors.log
+*_templ.go
 
 # SSL Certificates
 certs/
