@@ -37,10 +37,8 @@ func main() {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
 
-	// Run GORM auto-migrations to create tables
-	if err := database.AutoMigrate(); err != nil {
-		log.Fatalf("Failed to run migrations: %v", err)
-	}
+	// NOTE: Migrations are managed via golang-migrate CLI
+	// Run migrations separately: migrate -path database/migrations -database "sqlite3://torcava.db" up
 
 	routes()
 
