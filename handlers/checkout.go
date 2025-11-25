@@ -47,7 +47,7 @@ func HandleCheckout(w http.ResponseWriter, r *http.Request) {
 	// For now, hardcode TorChestra event details
 	// This will be moved to event config in Phase 3
 	eventName := "TorChestra"
-	pricePerTicket := int64(1500) // $15.00 in cents
+	pricePerTicket := int64(800) // $8.00 in cents
 
 	if eventSlug != "torchestra" {
 		http.Error(w, "Event not found", http.StatusNotFound)
