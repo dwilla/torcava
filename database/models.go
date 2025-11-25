@@ -85,3 +85,25 @@ type OrderItem struct {
 func (OrderItem) TableName() string {
 	return "order_items"
 }
+
+// Ticket represents an individual ticket for entry
+type Ticket struct {
+	ID        uint           `gorm:"primarykey" json:"id"`
+	CreatedAt time.Time      `json:"created_at"`
+	UpdatedAt time.Time      `json:"updated_at"`
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"deleted_at,omitempty"`
+
+	TicketNumber  int    `gorm:"uniqueIndex;not null" json:"ticket_number"` // 4-digit unique number
+	OrderID       uint   `gorm:"not null" json:"order_id"`
+	EventID       uint   `gorm:"not null" json:"event_id"`
+	CustomerEmail string `gorm:"type:varchar(255);not null" json:"customer_email"`
+	Status        string `gorm:"type:varchar(50);default:'unused'" json:"status"` // unused, used
+
+	Order Order `gorm:"foreignKey:OrderID" json:"order"`
+	Event Event `gorm:"foreignKey:EventID" json:"event"`
+}
+
+// TableName overrides the table name used by Ticket to `tickets`
+func (Ticket) TableName() string {
+	return "tickets"
+}

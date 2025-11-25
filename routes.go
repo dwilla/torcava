@@ -8,6 +8,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/dwilla/torcava/calendar"
 	"github.com/dwilla/torcava/database"
+	"github.com/dwilla/torcava/email"
 	"github.com/dwilla/torcava/handlers"
 	"github.com/dwilla/torcava/templates"
 )
@@ -103,10 +104,54 @@ func handleCheckoutSuccess(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Error loading order items: %v", err)
 	}
 
-	// Get quantity from first order item
+	// Get quantity and event ID from first order item
 	quantity := 0
+	var eventID uint = 1 // Default to first event for now
 	if len(orderItems) > 0 {
 		quantity = orderItems[0].Quantity
+		eventID = orderItems[0].EventID
+	}
+
+	// Generate tickets for this order
+	tickets, err := database.CreateTicketsForOrder(order.ID, eventID, order.CustomerEmail, quantity)
+	if err != nil {
+		log.Printf("Error generating tickets: %v", err)
+		http.Error(w, "Failed to generate tickets", http.StatusInternalServerError)
+		return
+	}
+
+	// Extract ticket numbers for email
+	ticketNumbers := make([]int, len(tickets))
+	for i, ticket := range tickets {
+		ticketNumbers[i] = ticket.TicketNumber
+	}
+
+	log.Printf("Generated %d tickets for order %d: %v", len(tickets), order.ID, ticketNumbers)
+
+	// Send confirmation email
+	emailClient, err := email.NewBrevoClient()
+	if err != nil {
+		log.Printf("Warning: Failed to initialize email client: %v", err)
+	} else {
+		// For now, hardcode event name - will be improved when events are in database
+		eventName := "TorChestra"
+		customerName := order.CustomerName
+		if customerName == "" {
+			customerName = order.CustomerEmail
+		}
+
+		err = emailClient.SendTicketConfirmation(
+			order.CustomerEmail,
+			customerName,
+			eventName,
+			ticketNumbers,
+			order.TotalAmount,
+		)
+		if err != nil {
+			log.Printf("Warning: Failed to send confirmation email: %v", err)
+		} else {
+			log.Printf("Confirmation email sent to %s with tickets: %v", order.CustomerEmail, ticketNumbers)
+		}
 	}
 
 	// Render success template
