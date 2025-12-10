@@ -17,6 +17,13 @@ func render(component templ.Component, r *http.Request, w http.ResponseWriter) {
 	templates.Base(component).Render(r.Context(), w)
 }
 
+func logRequest(handler http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		log.Printf("📥 %s %s", r.Method, r.URL.Path)
+		handler(w, r)
+	}
+}
+
 func routes() {
 	// Serve static files (CSS)
 	http.Handle("/theme.css", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -42,9 +49,9 @@ func routes() {
 	http.HandleFunc("/events", handleEvents)
 
 	// Checkout routes
-	http.HandleFunc("/checkout", handlers.HandleCheckout)
-	http.HandleFunc("/checkout/success", handleCheckoutSuccess)
-	http.HandleFunc("/checkout/cancel", handleCheckoutCancel)
+	http.HandleFunc("/checkout", logRequest(handlers.HandleCheckout))
+	http.HandleFunc("/checkout/success", logRequest(handleCheckoutSuccess))
+	http.HandleFunc("/checkout/cancel", logRequest(handleCheckoutCancel))
 }
 
 // handleEvents fetches and displays events from Google Calendar
@@ -85,7 +92,10 @@ func handleEvents(w http.ResponseWriter, r *http.Request) {
 func handleCheckoutSuccess(w http.ResponseWriter, r *http.Request) {
 	sessionID := r.URL.Query().Get("session_id")
 
+	log.Printf("🎉 Success page accessed with session_id: %s", sessionID)
+
 	if sessionID == "" {
+		log.Printf("❌ No session_id provided in URL")
 		http.Error(w, "Missing session ID", http.StatusBadRequest)
 		return
 	}
@@ -93,9 +103,22 @@ func handleCheckoutSuccess(w http.ResponseWriter, r *http.Request) {
 	// Find order in database
 	var order database.Order
 	if err := database.DB.Where("stripe_session_id = ?", sessionID).First(&order).Error; err != nil {
-		log.Printf("Error finding order: %v", err)
+		log.Printf("❌ Error finding order for session %s: %v", sessionID, err)
+		log.Printf("   This could mean:")
+		log.Printf("   1. Checkout form wasn't submitted (order never created)")
+		log.Printf("   2. Using an old test session from before recent fixes")
+		log.Printf("   3. Database issue preventing order creation")
 		http.Error(w, "Order not found", http.StatusNotFound)
 		return
+	}
+
+	log.Printf("✅ Found order: ID=%d, Email=%s, Status=%s", order.ID, order.CustomerEmail, order.Status)
+
+	// Update order status to paid
+	order.Status = "paid"
+	if err := database.DB.Save(&order).Error; err != nil {
+		log.Printf("Error updating order status: %v", err)
+		// Continue anyway - order was found and payment succeeded
 	}
 
 	// Load order items
@@ -112,26 +135,46 @@ func handleCheckoutSuccess(w http.ResponseWriter, r *http.Request) {
 		eventID = orderItems[0].EventID
 	}
 
-	// Generate tickets for this order
-	tickets, err := database.CreateTicketsForOrder(order.ID, eventID, order.CustomerEmail, quantity)
-	if err != nil {
-		log.Printf("Error generating tickets: %v", err)
-		http.Error(w, "Failed to generate tickets", http.StatusInternalServerError)
+	// Check if tickets already exist for this order
+	var existingTickets []database.Ticket
+	if err := database.DB.Where("order_id = ?", order.ID).Find(&existingTickets).Error; err != nil {
+		log.Printf("Error checking for existing tickets: %v", err)
+		http.Error(w, "Failed to check tickets", http.StatusInternalServerError)
 		return
 	}
 
-	// Extract ticket numbers for email
-	ticketNumbers := make([]int, len(tickets))
-	for i, ticket := range tickets {
-		ticketNumbers[i] = ticket.TicketNumber
-	}
+	var tickets []database.Ticket
+	var ticketNumbers []int
 
-	log.Printf("Generated %d tickets for order %d: %v", len(tickets), order.ID, ticketNumbers)
+	if len(existingTickets) > 0 {
+		// Use existing tickets
+		log.Printf("Using %d existing tickets for order %d", len(existingTickets), order.ID)
+		tickets = existingTickets
+		ticketNumbers = make([]int, len(tickets))
+		for i, ticket := range tickets {
+			ticketNumbers[i] = ticket.TicketNumber
+		}
+	} else {
+		// Generate new tickets
+		var err error
+		tickets, err = database.CreateTicketsForOrder(order.ID, eventID, order.CustomerEmail, quantity)
+		if err != nil {
+			log.Printf("Error generating tickets: %v", err)
+			http.Error(w, "Failed to generate tickets", http.StatusInternalServerError)
+			return
+		}
+		ticketNumbers = make([]int, len(tickets))
+		for i, ticket := range tickets {
+			ticketNumbers[i] = ticket.TicketNumber
+		}
+		log.Printf("Generated %d new tickets for order %d: %v", len(tickets), order.ID, ticketNumbers)
+	}
 
 	// Send confirmation email
 	emailClient, err := email.NewBrevoClient()
 	if err != nil {
-		log.Printf("Warning: Failed to initialize email client: %v", err)
+		log.Printf("⚠️  FAILED to initialize email client: %v", err)
+		log.Printf("   Check BREVO_KEY environment variable is set correctly")
 	} else {
 		// For now, hardcode event name - will be improved when events are in database
 		eventName := "TorChestra"
@@ -148,9 +191,11 @@ func handleCheckoutSuccess(w http.ResponseWriter, r *http.Request) {
 			order.TotalAmount,
 		)
 		if err != nil {
-			log.Printf("Warning: Failed to send confirmation email: %v", err)
+			log.Printf("⚠️  FAILED to send confirmation email: %v", err)
+			log.Printf("   Recipient: %s, Tickets: %v", order.CustomerEmail, ticketNumbers)
+			log.Printf("   Check Brevo sender email is verified at https://app.brevo.com/settings/senders")
 		} else {
-			log.Printf("Confirmation email sent to %s with tickets: %v", order.CustomerEmail, ticketNumbers)
+			log.Printf("✅ Confirmation email sent to %s with tickets: %v", order.CustomerEmail, ticketNumbers)
 		}
 	}
 

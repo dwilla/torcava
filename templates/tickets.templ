@@ -30,7 +30,7 @@ templ tickets() {
 				</div>
 				<hr/>
 				<!-- Purchase Form -->
-				<form action="/checkout" method="POST">
+				<form action="/checkout" method="POST" id="checkout-form">
 					<input type="hidden" name="event_slug" value="torchestra"/>
 					<div class="field">
 						<label class="label has-text-black">Number of Tickets</label>
@@ -65,7 +65,7 @@ templ tickets() {
 					<div class="field">
 						<p class="has-text-centered mb-3">
 							<span class="has-text-weight-semibold">Total: </span>
-							<span class="has-text-primary has-text-weight-bold is-size-5" id="total">$8.00</span>
+							<span class="has-text-primary has-text-weight-bold is-size-5" id="total">$10.00</span>
 						</p>
 					</div>
 					<div class="field">
@@ -84,7 +84,7 @@ templ tickets() {
 		document.addEventListener('DOMContentLoaded', () => {
 			const quantityInput = document.getElementById('quantity');
 			const totalDisplay = document.getElementById('total');
-			const advancePrice = 8.00;
+			const advancePrice = 10.00;
 
 			function updateTotal() {
 				const quantity = parseInt(quantityInput.value) || 1;
@@ -93,6 +93,15 @@ templ tickets() {
 			}
 
 			quantityInput.addEventListener('input', updateTotal);
+
+			// Debug: Log form submission
+			const form = document.getElementById('checkout-form');
+			form.addEventListener('submit', (e) => {
+				console.log('🎫 Form submitting to /checkout');
+				console.log('Email:', document.getElementById('email').value);
+				console.log('Quantity:', document.getElementById('quantity').value);
+				// Don't prevent default - let form submit normally
+			});
 		});
 	</script>
 }

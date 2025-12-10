@@ -15,6 +15,8 @@ import (
 
 // HandleCheckout processes the ticket purchase form and creates a Stripe Checkout Session
 func HandleCheckout(w http.ResponseWriter, r *http.Request) {
+	log.Printf("🎫 Checkout request received from %s", r.RemoteAddr)
+
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -22,7 +24,7 @@ func HandleCheckout(w http.ResponseWriter, r *http.Request) {
 
 	// Parse form data
 	if err := r.ParseForm(); err != nil {
-		log.Printf("Error parsing form: %v", err)
+		log.Printf("❌ Error parsing form: %v", err)
 		http.Error(w, "Invalid form data", http.StatusBadRequest)
 		return
 	}
@@ -31,6 +33,8 @@ func HandleCheckout(w http.ResponseWriter, r *http.Request) {
 	email := r.FormValue("email")
 	quantityStr := r.FormValue("quantity")
 	eventSlug := r.FormValue("event_slug")
+
+	log.Printf("📝 Form data: email=%s, quantity=%s, event_slug=%s", email, quantityStr, eventSlug)
 
 	// Validate inputs
 	if email == "" || quantityStr == "" || eventSlug == "" {
@@ -47,7 +51,7 @@ func HandleCheckout(w http.ResponseWriter, r *http.Request) {
 	// For now, hardcode TorChestra event details
 	// This will be moved to event config in Phase 3
 	eventName := "TorChestra"
-	pricePerTicket := int64(800) // $8.00 in cents
+	pricePerTicket := int64(1000) // $10.00 in cents
 
 	if eventSlug != "torchestra" {
 		http.Error(w, "Event not found", http.StatusNotFound)
@@ -65,6 +69,10 @@ func HandleCheckout(w http.ResponseWriter, r *http.Request) {
 
 	params := &stripe.CheckoutSessionParams{
 		UIMode: stripe.String("embedded"),
+		PaymentMethodTypes: stripe.StringSlice([]string{
+			"card", // Credit/debit cards (includes Apple Pay & Google Pay automatically)
+			"link", // Link (Stripe's one-click checkout)
+		}),
 		LineItems: []*stripe.CheckoutSessionLineItemParams{
 			{
 				PriceData: &stripe.CheckoutSessionLineItemPriceDataParams{
@@ -89,10 +97,12 @@ func HandleCheckout(w http.ResponseWriter, r *http.Request) {
 
 	sess, err := session.New(params)
 	if err != nil {
-		log.Printf("Error creating Stripe session: %v", err)
+		log.Printf("❌ Error creating Stripe session: %v", err)
 		http.Error(w, "Unable to create checkout session. Please check your payment configuration.", http.StatusInternalServerError)
 		return
 	}
+
+	log.Printf("✅ Stripe session created: %s", sess.ID)
 
 	// Now create Order in database with the Stripe Session ID
 	order := database.Order{
@@ -103,24 +113,28 @@ func HandleCheckout(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := database.DB.Create(&order).Error; err != nil {
-		log.Printf("Error creating order: %v", err)
+		log.Printf("❌ Error creating order in database: %v", err)
 		http.Error(w, "Unable to process order", http.StatusInternalServerError)
 		return
 	}
+
+	log.Printf("✅ Order created in database: ID=%d, Email=%s, StripeSessionID=%s", order.ID, order.CustomerEmail, order.StripeSessionID)
 
 	// Create OrderItem
 	orderItem := database.OrderItem{
 		OrderID:   order.ID,
+		EventID:   1, // TorChestra event (from seed migration 000002)
 		Quantity:  quantity,
 		UnitPrice: pricePerTicket,
-		// EventID will be set in Phase 3 when we add event_slug
 	}
 
 	if err := database.DB.Create(&orderItem).Error; err != nil {
-		log.Printf("Error creating order item: %v", err)
+		log.Printf("❌ Error creating order item: %v", err)
 		http.Error(w, "Unable to process order", http.StatusInternalServerError)
 		return
 	}
+
+	log.Printf("✅ OrderItem created: OrderID=%d, EventID=%d, Quantity=%d", orderItem.OrderID, orderItem.EventID, orderItem.Quantity)
 
 	// Get Stripe public key
 	stripePublicKey := os.Getenv("STRIPE_PUBLIC_KEY")

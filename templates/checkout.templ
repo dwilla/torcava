@@ -2,12 +2,12 @@ package templates
 
 templ Checkout(stripePublicKey string, clientSecret string, orderDetails OrderDetails) {
 	<section class="hero is-fullheight-with-navbar">
-		<div class="hero-body">
-			<div class="container">
-				<div class="columns">
+		<div class="hero-body px-0-mobile">
+			<div class="container px-0-mobile">
+				<div class="columns mx-0-mobile">
 					<!-- Order Summary (Left Side) -->
-					<div class="column is-one-third">
-						<div class="box">
+					<div class="column is-one-third px-0-mobile">
+						<div class="box mx-0-mobile">
 							<h2 class="title is-5 has-text-black mb-4">Order Summary</h2>
 							<hr class="my-3"/>
 							<div class="content">
@@ -34,8 +34,8 @@ templ Checkout(stripePublicKey string, clientSecret string, orderDetails OrderDe
 						</div>
 					</div>
 					<!-- Checkout Form (Right Side) -->
-					<div class="column is-two-thirds">
-						<div class="box">
+					<div class="column is-two-thirds px-0-mobile">
+						<div class="box mx-0-mobile">
 							<h1 class="title is-4 has-text-black mb-4">Complete Your Purchase</h1>
 							<div class="box has-background-white">
 								<div id="checkout-container" data-stripe-key={ stripePublicKey } data-client-secret={ clientSecret }>
