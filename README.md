@@ -1,12 +1,23 @@
 # Torcava
 
-A Go server for the Truth or Consequences Audio Visual Alliance with Templ templates, HTTPS, live reload, SQLite database with GORM ORM, and Stripe integration for ticket sales.
+## Access
+
+IP address:
+23.147.228.10
+
+Query for checking ticket totals:
+```
+SELECT COUNT(*) as total_tickets_sold
+FROM tickets t
+INNER JOIN orders o ON t.order_id = o.id
+WHERE o.status IN ('paid', 'cash_paid')
+  AND t.deleted_at IS NULL
+  AND o.deleted_at IS NULL;
+```
 
 ## Development
 
-To start the development server with live reload:
-
-```bash
+```
 ./airtempl.sh
 ```
 
@@ -15,8 +26,6 @@ This will:
 2. Auto-generate Templ templates
 3. Rebuild the app on changes
 4. Start a proxy server with live reload
-
-Visit `https://localhost:3000` in your browser.
 
 The page will automatically reload when you make changes to:
 - `.templ` files
@@ -29,14 +38,4 @@ The project uses SQLite with GORM ORM and golang-migrate CLI for versioned migra
 ### Migrations
 
 The project uses versioned SQL migrations stored in `database/migrations/`. Migrations are managed via the golang-migrate CLI tool.
-
-### Features
-
-- 🛒 Shopping cart with session management
-- 💳 Stripe Checkout integration
-- 📧 Customer email collection
-- ✅ Order confirmation page
-- 🔔 Webhook support for payment status updates
-- 📊 Order tracking in SQLite database
-
 
