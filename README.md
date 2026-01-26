@@ -2,8 +2,11 @@
 
 ## Access
 
-IP address:
+**IP address:**
 23.147.228.10
+
+**Server Provider:**
+https://portal.639cloud.com/login
 
 Query for checking ticket totals:
 ```
