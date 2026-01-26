@@ -15,6 +15,12 @@ WHERE o.status IN ('paid', 'cash_paid')
   AND o.deleted_at IS NULL;
 ```
 
+```
+SELECT t.ticket_number, o.customer_name FROM tickets t INNER JOIN orders o ON t.order_id = o.id INNER JOIN events e ON t.event_id = e.id WHERE o.status IN ('paid', 'cash_paid') AND t.deleted_at IS NULL AND o.deleted_at IS NULL ORDER BY t.ticket_number ASC;
+```
+```
+```
+
 ## Development
 
 ```
