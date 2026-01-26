@@ -1,6 +1,6 @@
 package templates
 
-templ Home() {
+templ Home(subscribed bool, errorMsg string) {
 	<!-- Hero Section -->
 	<section class="hero is-fullheight-with-navbar haa-text-black">
 		<div class="hero-body">
@@ -52,38 +52,56 @@ templ Home() {
 			</div>
 		</div>
 	</section>
-	<!-- Contact Section -->
+	<!-- Newsletter Section -->
 	<section class="section">
 		<div class="container">
 			<h2 class="title has-text-black has-text-centered is-size-3-tablet is-size-4-mobile mb-6">
-				Get In Touch
+				Join Our Newsletter
 			</h2>
 			<div class="columns is-centered">
 				<div class="column is-full-mobile is-half-tablet">
 					<div class="box">
-						<div class="field">
-							<label class="label has-text-black">Name</label>
-							<div class="control">
-								<input class="input has-background-primary" type="text" placeholder="Your name"/>
+						if subscribed {
+							<div class="notification is-success">
+								<p class="has-text-centered">
+									<strong>Thanks for subscribing!</strong><br/>
+									You'll hear from us soon.
+								</p>
 							</div>
-						</div>
-						<div class="field">
-							<label class="label has-text-black">Email</label>
-							<div class="control">
-								<input class="input has-background-primary" type="email" placeholder="your@email.com"/>
-							</div>
-						</div>
-						<div class="field">
-							<label class="label has-text-black">Message</label>
-							<div class="control">
-								<textarea class="textarea has-background-primary" placeholder="How can we help?"></textarea>
-							</div>
-						</div>
-						<div class="field">
-							<div class="control">
-								<button class="button is-primary is-fullwidth">Send Message</button>
-							</div>
-						</div>
+						} else {
+							if errorMsg != "" {
+								<div class="notification is-danger">
+									<p class="has-text-centered">
+										if errorMsg == "invalid_email" {
+											Please enter a valid email address.
+										} else if errorMsg == "missing_email" {
+											Email is required.
+										} else {
+											An error occurred. Please try again.
+										}
+									</p>
+								</div>
+							}
+							<form method="POST" action="/newsletter/signup">
+								<div class="field">
+									<label class="label has-text-black">Name</label>
+									<div class="control">
+										<input class="input has-background-primary" type="text" name="name" placeholder="Your name"/>
+									</div>
+								</div>
+								<div class="field">
+									<label class="label has-text-black">Email</label>
+									<div class="control">
+										<input class="input has-background-primary" type="email" name="email" placeholder="your@email.com" required/>
+									</div>
+								</div>
+								<div class="field">
+									<div class="control">
+										<button class="button is-primary is-fullwidth" type="submit">Subscribe</button>
+									</div>
+								</div>
+							</form>
+						}
 					</div>
 				</div>
 			</div>

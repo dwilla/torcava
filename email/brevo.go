@@ -167,3 +167,58 @@ func (c *BrevoClient) SendTicketConfirmation(customerEmail, customerName, eventN
 
 	return c.SendEmail(recipient, subject, htmlContent)
 }
+
+// SendNewsletterWelcome sends a welcome email to a new newsletter subscriber
+func (c *BrevoClient) SendNewsletterWelcome(email, name string) error {
+	recipient := BrevoRecipient{
+		Email: email,
+		Name:  name,
+	}
+
+	subject := "Welcome to the TorCava Newsletter!"
+
+	// Use name if provided, otherwise use email
+	greeting := name
+	if greeting == "" {
+		greeting = "there"
+	}
+
+	htmlContent := fmt.Sprintf(`
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <h1 style="color: #2c3e50;">Welcome to TorCava!</h1>
+    
+    <p>Hi %s,</p>
+    
+    <p>Thanks for subscribing to our newsletter! We're excited to keep you updated on upcoming events, performances, and everything happening at the Truth or Consequences Audio Visual Alliance.</p>
+    
+    <div style="background-color: #f4f4f4; padding: 20px; border-radius: 5px; margin: 20px 0;">
+        <h2 style="margin-top: 0; color: #2c3e50;">What to Expect</h2>
+        <p>You'll hear from us about:</p>
+        <ul>
+            <li>Upcoming Exit 79 showcases</li>
+            <li>Glow Fest family-friendly events</li>
+            <li>420 Broadway Event Space parties</li>
+            <li>Special announcements and exclusive offers</li>
+        </ul>
+    </div>
+    
+    <p>Stay tuned for our next event announcement!</p>
+    
+    <p>See you soon,<br>
+    The TorCava Team</p>
+    
+    <p style="color: #7f8c8d; font-size: 0.9em; margin-top: 40px;">
+        This is an automated welcome email. If you have any questions, feel free to reach out to us.
+    </p>
+</body>
+</html>
+`, greeting)
+
+	return c.SendEmail(recipient, subject, htmlContent)
+}

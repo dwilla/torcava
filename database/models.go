@@ -107,3 +107,20 @@ type Ticket struct {
 func (Ticket) TableName() string {
 	return "tickets"
 }
+
+// NewsletterSubscriber represents a newsletter subscriber
+type NewsletterSubscriber struct {
+	ID        uint           `gorm:"primarykey" json:"id"`
+	CreatedAt time.Time      `json:"created_at"`
+	UpdatedAt time.Time      `json:"updated_at"`
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"deleted_at,omitempty"`
+
+	Name       string `gorm:"type:varchar(100)" json:"name"`
+	Email      string `gorm:"type:varchar(100);uniqueIndex;not null" json:"email"`
+	Subscribed bool   `gorm:"default:true" json:"subscribed"`
+}
+
+// TableName overrides the table name used by NewsletterSubscriber to `newsletter_subscribers`
+func (NewsletterSubscriber) TableName() string {
+	return "newsletter_subscribers"
+}

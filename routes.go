@@ -39,7 +39,10 @@ func routes() {
 
 	// Routes
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		render(templates.Home(), r, w)
+		// Check for success or error query parameters
+		subscribed := r.URL.Query().Get("subscribed") == "true"
+		errorMsg := r.URL.Query().Get("error")
+		render(templates.Home(subscribed, errorMsg), r, w)
 	})
 
 	http.HandleFunc("/torchestra", func(w http.ResponseWriter, r *http.Request) {
@@ -52,6 +55,9 @@ func routes() {
 	http.HandleFunc("/checkout", logRequest(handlers.HandleCheckout))
 	http.HandleFunc("/checkout/success", logRequest(handleCheckoutSuccess))
 	http.HandleFunc("/checkout/cancel", logRequest(handleCheckoutCancel))
+
+	// Newsletter signup
+	http.HandleFunc("/newsletter/signup", logRequest(handlers.HandleNewsletterSignup))
 }
 
 // handleEvents fetches and displays events from Google Calendar
